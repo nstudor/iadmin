@@ -7,6 +7,48 @@ To make a module reachable: add a menu row with `link = '<module>'` (menu editor
 give the roles rights on it (**Profiluri → Rights**). Without a menu row and rights the module returns 403
 — see [Rights](rights.md).
 
+**Menu → Configure** (the gear button of a menu row) builds `settings/<link>/config.php` for that row's module:
+choose the table (only for a new module: an existing `config.php` keeps its table — change it in
+*Edit config.php*), set `$title` and `$order`, then for every column tick *Use* and set the name, the type
+(`fieldtypes/`), *Not in add* / *Not in edit* / *Not in list* (`noAdd` / `noEdit` / `noShow`). Drag a row by its grip to change the order of the fields;
+the sliders button shows the options of the field's type (`fieldtypes/<type>.options.php`, see [Field types](fieldtypes.md)),
+only for the saved type: after changing a type, save first. A `config.php` has two parts:
+
+```php
+<?php
+/* auto part start */
+$tabel = 'products';                 // written by Configure: literal values only
+$title = 'Products';
+$order = '`name` ASC';
+$fields = [ ... ];
+$specials = ['history'];             // special pages: also written by Configure
+$stitles = ['history' => 'History'];
+/* auto part end */
+
+$exportTo = ['xlsx'];                // your code: never changed by Configure; it runs after the automated
+                                     // part, so it can also change $fields
+```
+
+**Save** replaces only the automated part (the previous file is kept as `config.php.bak`) and keeps the other
+options of a field (`selectFrom`, `table`, ...). Literal top-level `$title`, `$order`, `$specials`, `$stitles`,
+`$fontawesome` and `$inlineSpecials` statements of the code part move to the automated part; other ones (e.g. `$title = t('...');`) stay in the code and their input is
+read-only. A `config.php` without the markers gets them on the first save: its top-level `$tabel = ...;` /
+`$fields = ...;` statements are moved between them, the rest of the file stays as it is.
+If these statements are not literal values (`t()` calls, `"title$lang"` keys, ...)
+the fields are shown read-only; make them literal or move that code after `/* auto part end */` by hand.
+**Special pages** (below the fields) sets `$specials`, `$stitles`, `$fontawesome` and `$inlineSpecials` together:
+for each page a name (letters, digits, `_`; not `add` / `edit` / `drop`), a title, an icon (preview next to it) and
+*Button in the list* (a `btn-<class>` in the row, or only the row menu). Save creates `settings/<link>/<name>.php`
+for a new page (an existing file is never changed); the page opens at `<link>-<name>-id-<id>.htm` for the roles that
+have it in **Rights**. If one of the four variables is set by code (e.g. `$stitles` with `t()`), the table is read-only.
+Saving needs the `configure` special in the role's rights (`details_m`) and `settings/` must be writable by the web server.
+
+A module without `config.php` can be made **Not connected to a table**: Configure writes `$hasNoTable = 1;` and
+`$scriptPage = '<page>';` (a page of the template, e.g. `dashboard`, or a file, e.g. `settings/<module>/page.php`).
+Such pages skip the rights check of `index.php`: every logged-in user can open them.
+When `config.php` exists, **Edit config.php** shows the whole file in a textarea; it is saved only if it is valid PHP.
+This runs any PHP the user writes on the server: give the `configure` special only to administrators.
+
 ## Example
 
 ```php

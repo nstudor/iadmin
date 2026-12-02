@@ -115,6 +115,11 @@
     }
   }
   ?>
+  <?php if (!empty($configureUrl) && $scriptPage !== 'configerror') { // Menu > Configure of this module ?>
+    <div class="container-fluid text-end text-right mt-3">
+      <a href="<?= htmlspecialchars($configureUrl) ?>" class="btn btn-sm btn-outline-secondary" title="<?= t('menu_configure') ?>" aria-label="<?= t('menu_configure') ?>"><i class="fas fa-cog"></i></a>
+    </div>
+  <?php } ?>
   <?php if (isset($_SESSION['userid'])) { ?>
     <br /><br />
     <nav class="navbar fixed-bottom navbar-expand-sm navbar-light bg-gray">

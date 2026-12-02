@@ -120,3 +120,8 @@ empty), `$pre` (path prefix to the site root), `$rowId` and `$uri` (row key and 
 The current user's rights are in `$GLOBALS['rcr']`. Form inputs must be named `item[<field>]`; the inline editor
 reads the input with `id="ajaxitem"`. Uploads: `<name>.process.php` receives `$fileName`, `$tempName`, `$k`, `$fields`
 and sets `$MESSAGE` on error.
+
+`<name>.options.php` (optional) lists the options edited in **Menu → Configure**: it returns
+`['<option>' => <kind>, ...]`, kind `'text'`, `'number'`, `'bool'`, `'list'` (`value=label` lines, e.g. `selectFrom`),
+`'table'` (a database table) or an array of choices (e.g. `['sm', 'lg', 'xl']`). The default type (`text`) uses
+`text.options.php`.

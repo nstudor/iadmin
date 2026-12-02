@@ -106,6 +106,18 @@ if (file_exists('settings.ini')) {
         if (!file_exists($scriptPage))
             $scriptPage = "404";
 
+    // Menu > Configure of this module: a button on the configuration error page, a gear at the bottom of the others.
+    // Only for your modules (not the built-in ones of settings_default/) and if the user may open it
+    // (loginmenu: view right + the "configure" special)
+    $configureUrl = '';
+    if (isset($_SESSION['userid']) && $scriptPage !== '404' && $scriptPage !== '403'
+        && (file_exists("settings/$pag/config.php") || !file_exists("settings_default/$pag/config.php"))) {
+        $menuRow = db_select('id', 'login__menu', "link='" . db_esc($pag) . "'")[0] ?? null;
+        $menuRights = $menuRow ? load_rights('loginmenu') : [];
+        if ($menuRow && has_right($menuRights, 'view_right') && in_array('configure', $menuRights['details_v'], true))
+            $configureUrl = './loginmenu-configure-id-' . (int)$menuRow['id'] . '.htm';
+    }
+
     include('template/' . $APP_TEMPLATE . '/index.tpl.php');
 } else {
     header('Location: ./setup/');

@@ -48,6 +48,17 @@ function db_tables()
     return $ret;
 }
 
+/** Column names of a table, in table order ([] if the table name is not valid or does not exist) */
+function db_columns($table)
+{
+    global $APP_DB_LINK;
+    if (!db_ready() || !db_is_ident($table)) return [];
+    $ret = [];
+    $re = mysqli_query($APP_DB_LINK, "SHOW COLUMNS FROM `$table`");
+    if ($re) while ($r = mysqli_fetch_assoc($re)) $ret[] = $r['Field'];
+    return $ret;
+}
+
 /**
  * Creates the database structure + initial data from a schema file (setup).
  * $replace: placeholder => value, every [[placeholder]] in the file is replaced with the SQL-escaped value.

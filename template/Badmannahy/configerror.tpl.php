@@ -8,5 +8,8 @@
                 <li><?= $err ?></li>
             <?php } ?>
         </ul>
+        <?php if (!empty($configureUrl)) { ?>
+            <a href="<?= htmlspecialchars($configureUrl) ?>" class="btn btn-primary mt-3"><i class="fas fa-cog"></i> <?= t('menu_configure') ?></a>
+        <?php } ?>
     </div>
 </div>

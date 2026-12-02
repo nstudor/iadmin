@@ -166,6 +166,11 @@ $authCol = in_array($scriptPage ?? '', ['recover', 'logout']) ? 'col-sm-10 col-m
                         if (file_exists("$T/$scriptPage.tpl.php")) include("$T/$scriptPage.tpl.php");
                         elseif (file_exists($scriptPage)) include($scriptPage);
                         ?>
+                        <?php if (!empty($configureUrl) && $scriptPage !== 'configerror') { // Menu > Configure of this module ?>
+                            <div class="text-end mt-3">
+                                <a href="<?= $h($configureUrl) ?>" class="btn btn-sm btn-outline-secondary" title="<?= t('menu_configure') ?>" aria-label="<?= t('menu_configure') ?>"><i class="fa-solid fa-gear"></i></a>
+                            </div>
+                        <?php } ?>
                     </main>
                 </div>
             </div>

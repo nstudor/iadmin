@@ -85,8 +85,9 @@ INSERT INTO `login__menu` (`id`, `id_tata`, `denum`, `link`, `ordine`, `right`, 
 (5, 1, 'Scurtaturi', 'shortcuts', 40, 'N', 'external-link-alt'),
 (6, 1, '-', '', 25, 'Y', 'empty'),
 (7, 1, 'Agenda', 'agenda', 50, 'N', 'empty'),
-(8, 1, 'Meniu', 'loginmenu', 60, 'N', 'sitemap'),
-(9, 1, 'Pagini', 'pagini', 35, 'N', 'file-lines');
+(-2, 1, 'Meniu', 'loginmenu', 60, 'N', 'sitemap'),
+(-1, 0, 'Specials', '', 60, 'N', 'gear'),
+(8, 1, 'Pagini', 'pagini', 35, 'N', 'file-lines');
 
 CREATE TABLE `login__pages` (
   `id` int NOT NULL AUTO_INCREMENT,
@@ -131,8 +132,8 @@ INSERT INTO `login__rights` (`id`, `id_menu`, `id_role`, `view_right`, `add_righ
 (3, 4, 1, 'Y', 'Y', 'Y', 'Y', '', '', '', '', ''),
 (4, 5, 1, 'Y', 'Y', 'Y', 'Y', '', '', '', '', ''),
 (5, 7, 1, 'Y', 'Y', 'Y', 'Y', 'details', 'details', 'details', 'details', ''),
-(6, 8, 1, 'Y', 'Y', 'Y', 'Y', '', '', '', '', ''),
-(7, 9, 1, 'Y', 'Y', 'Y', 'Y', '', '', '', '', '');
+(6, -2, 1, 'Y', 'Y', 'Y', 'Y', 'configure', 'configure', 'configure', 'configure', ''),
+(7, 8, 1, 'Y', 'Y', 'Y', 'Y', '', '', '', '', '');
 
 CREATE TABLE `login__roles` (
   `id` int NOT NULL AUTO_INCREMENT,

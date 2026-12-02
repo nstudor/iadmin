@@ -16,6 +16,9 @@
                     </ul>
                 </div>
                 <a href="./" class="btn btn-outline-secondary"><i class="fa-solid fa-house me-1"></i> <?= t('dashboard') ?></a>
+                <?php if (!empty($configureUrl)) { ?>
+                    <a href="<?= htmlspecialchars($configureUrl) ?>" class="btn btn-primary ms-1"><i class="fa-solid fa-gear me-1"></i> <?= t('menu_configure') ?></a>
+                <?php } ?>
             </div>
         </div>
     </div>

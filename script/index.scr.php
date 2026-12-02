@@ -7,7 +7,7 @@ if (isset($_SESSION['userid'])) {
         $menu = $_SESSION['menudata'];
     } else {
         $menu = [];
-        $re = db_select('*', 'login__menu', 'id!=0', 'ordine');
+        $re = db_select('*', 'login__menu', 'id>0', 'ordine');
         if ($re) {
             foreach ($re as $r) {
                 $menu[$r['id']] = $r;

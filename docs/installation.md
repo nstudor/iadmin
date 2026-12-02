@@ -79,6 +79,12 @@ INSERT INTO login__rights (id_menu, id_role, view_right, add_right, modify_right
 
 -- 6. dashboard panel options (infoboxes: "box=<module>")
 ALTER TABLE login__dashboard ADD `setari` varchar(250) NOT NULL DEFAULT '' AFTER `vizibil`;
+
+-- 7. the menu editor's Configure page (builds settings/<module>/config.php): special right for role 1
+UPDATE login__rights r JOIN login__menu m ON m.id = r.id_menu
+  SET r.details_v = TRIM(CONCAT(r.details_v, ' configure')), r.details_a = TRIM(CONCAT(r.details_a, ' configure')),
+      r.details_m = TRIM(CONCAT(r.details_m, ' configure')), r.details_d = TRIM(CONCAT(r.details_d, ' configure'))
+  WHERE m.link = 'loginmenu' AND r.id_role = 1 AND CONCAT(' ', r.details_v, ' ') NOT LIKE '% configure %';
 ```
 
 **Old md5 passwords no longer work** (only `password_verify()` is used). Set a new password for such accounts:
