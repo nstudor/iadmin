@@ -36,7 +36,7 @@ $boxData = [
     [
         'type' => 'danger',
         'textValue' => '1',
-        'textLabel' => 'utilozatori',
+        'textLabel' => 'utilizatori',
         'textValueClass' => 'text-white',
         'textLabelClass' => 'text-white',
         'iconClass' => 'fa fa-users text-white',

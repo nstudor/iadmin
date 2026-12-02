@@ -71,6 +71,14 @@ ALTER TABLE login__users MODIFY `pass` varchar(255) NOT NULL DEFAULT '';
 INSERT INTO login__menu (id_tata, denum, link, ordine, `right`, icon) VALUES (1, 'Meniu', 'loginmenu', 60, 'N', 'sitemap');
 INSERT INTO login__rights (id_menu, id_role, view_right, add_right, modify_right, delete_right)
   VALUES (LAST_INSERT_ID(), 1, 'Y', 'Y', 'Y', 'Y');
+
+-- 5. the public pages editor (login__pages): menu row + rights for role 1
+INSERT INTO login__menu (id_tata, denum, link, ordine, `right`, icon) VALUES (1, 'Pagini', 'pagini', 35, 'N', 'file-lines');
+INSERT INTO login__rights (id_menu, id_role, view_right, add_right, modify_right, delete_right)
+  VALUES (LAST_INSERT_ID(), 1, 'Y', 'Y', 'Y', 'Y');
+
+-- 6. dashboard panel options (infoboxes: "box=<module>")
+ALTER TABLE login__dashboard ADD `setari` varchar(250) NOT NULL DEFAULT '' AFTER `vizibil`;
 ```
 
 **Old md5 passwords no longer work** (only `password_verify()` is used). Set a new password for such accounts:

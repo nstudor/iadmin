@@ -125,7 +125,7 @@ $authCol = in_array($scriptPage ?? '', ['recover', 'logout']) ? 'col-sm-10 col-m
                         </div>
                         <div class="offcanvas-body d-flex flex-column">
                             <a class="d-none d-lg-flex align-items-center gap-2 px-3 py-3 border-bottom fs-5 fw-semibold link-body-emphasis text-decoration-none" href="./">
-                                <span class="badge text-bg-primary p-2 fs-6"><i class="fa-solid fa-shirt fa-fw"></i></span>
+                                <span class="badge text-bg-primary p-2 fs-6"><i class="fa-solid fa-dragon fa-fw"></i></span>
                                 <span class="text-truncate"><?= $h($APP_NAME) ?></span>
                             </a>
                             <nav class="p-2 pb-4" aria-label="<?= t('menu') ?>">
@@ -204,7 +204,7 @@ $authCol = in_array($scriptPage ?? '', ['recover', 'logout']) ? 'col-sm-10 col-m
                 <div class="row justify-content-center">
                     <div class="<?= $authCol ?>" id="csContent">
                         <div class="d-flex align-items-center justify-content-center gap-2 mb-4 fs-4 fw-bold">
-                            <span class="badge text-bg-primary p-2 fs-5"><i class="fa-solid fa-shirt fa-fw"></i></span>
+                            <span class="badge text-bg-primary p-2 fs-5"><i class="fa-solid fa-dragon fa-fw"></i></span>
                             <span><?= $h($APP_NAME) ?></span>
                         </div>
                         <div class="card border-0 shadow-sm">

@@ -43,7 +43,7 @@ Command names (`add`, `edit`, `drop`, specials) must be plain identifiers; `id` 
 | Folder | Role |
 |---|---|
 | `script/` | `index.scr.php` (user, rights, menu), `tabel.scr.php` (list + command dispatch), `toper.add/edit/drop.scr.php` (save handlers), `dashboard.scr.php` + `dashboard/*.php` (panel data), `export.php` |
-| `settings_default/` | built-in modules: `utilizatori` (users), `roluri` (roles + rights matrix), `loginmenu` (menu editor), `dashboard` (panel settings), `shortcuts`, `page` (public pages), `home`, `login`, `logout`, `ajax_actions/` |
+| `settings_default/` | built-in modules: `utilizatori` (users), `roluri` (roles + rights matrix), `loginmenu` (menu editor), `dashboard` (panel settings), `shortcuts`, `pagini` (public pages editor), `page` (shows the public pages), `home`, `login`, `logout`, `ajax_actions/` |
 | `settings/` | your modules; a folder with the same name as one in `settings_default/` replaces it |
 | `fieldtypes/` | `<type>.type.php` (list cell), `<type>_add/_edit/_filter.type.php` (forms / filter dialog), `<type>.process.php` (upload processing) |
 | `template/<name>/` | layout and page templates, see [Templates](templates.md) |

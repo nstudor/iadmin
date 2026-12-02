@@ -3,6 +3,7 @@ $tabel="login__dashboard";
 $fields=array( 
     'denumire'=>t('fld_name'),
     'fisier'=>t('fld_addon'),
+    'setari'=>t('fld_panel_settings'), // panel options, e.g. infoboxes: "box=utilizatori"
     'rand'=>t('fld_row'),
     'marimesm'=>t('fld_size_mobile'),
     'marimelg'=>t('fld_size_desktop'),

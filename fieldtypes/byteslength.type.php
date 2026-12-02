@@ -11,7 +11,7 @@
  * modalSize : size of that modal: sm, lg (default), xl
  */
 $modalSize = preg_match('/^(sm|lg|xl)$/', (string)($fieldDef['modalSize'] ?? '')) ? $fieldDef['modalSize'] : 'lg';
-$mtxt1 = '<i role="button" data-bs-toggle="modal" data-bs-target="#filterModal" onclick="goModal(\'edit-' . "$uri-$fieldId-$rowId" . '\', \'Edit\', \'' . $modalSize . '\')">';
+$mtxt1 = '<i role="button" data-bs-toggle="modal" data-bs-target="#filterModal" onclick="goModal(\'edit-' . "$uri-$fieldId-$rowId" . '\', \'' . t('edit') . '\', \'' . $modalSize . '\')">';
 $mtxt2 = '</i>';
 $bytesLength = strlen((string)$fieldValue);
 $unitSize = (empty($fieldDef['unitSize']) ? 1000 : $fieldDef['unitSize']);

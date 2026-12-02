@@ -38,7 +38,9 @@ public page (`[[content]]`), `loginform` replaces `[LOGINFORM]`. Placeholders: `
 
 Dashboard panels: `id_user` (`0` = all users), `denumire` (title), `fisier` (panel name: `calendar`, `agenda`,
 `shortcuts`, `infoboxes`), `rand` (row), `ordine`, `marimesm` / `marimelg` (width 1-12 on small / large screens),
-`deschis` (open), `vizibil` (shown). See [Architecture](architecture.md#dashboard).
+`deschis` (open), `vizibil` (shown), `setari` (panel options; `infoboxes`: `box=<module>` loads
+`settings/<module>/infobox.php`, else `settings_default/<module>/infobox.php`; default `utilizatori`).
+See [Architecture](architecture.md#dashboard).
 
 ## login__shortcuts
 
