@@ -3,22 +3,26 @@
 //   /* auto part start */ ... /* auto part end */  $tabel, $title, $order, $fields, special pages:
 //                                                 written by this page (literal values);
 //   the rest of the file                          your code, never changed here; it runs after the automated part,
-//                                                 so it can change $fields and set $exportTo, ...
+//                                                 so it can change $fields and set $multiOper, ...
 // Choose the table, set $title / $order, then for every column: use it, name, type, noAdd / noEdit / noShow.
 // Save replaces only the automated part (the previous file is kept as config.php.bak) and keeps the other options
-// of a field (selectFrom, table, ...). Literal top-level "$title = ...;", "$order = ...;" (and specials) statements of the code part
+// of a field (selectFrom, table, ...). Literal top-level "$title = ...;", "$order = ...;" (and the other edited variables) statements of the code part
 // move to the automated part; other ones (e.g. $title = t('...')) stay in the code, their input is read-only.
 // A config.php without the markers gets them on the first save: its top-level "$tabel = ...;" and "$fields = ...;"
 // statements are moved between them (they must be literal values), the rest of the file stays as it is.
 // No config.php: "Not connected to a table" writes $hasNoTable = 1 and $scriptPage (a template page or a file).
 // config.php exists: "Edit config.php" shows the whole file in a textarea (saved only if it is valid PHP).
+// List tools: $exportTo (formats) and $extraButtons (['name' => 'text'], buttons between Export and Add that open
+// the module's page <link>-<name>.htm; specials are pages of a row: <link>-<name>-id-<id>.htm).
 // Special pages: $specials (names), $stitles (titles), $fontawesome (icons), $inlineSpecials (buttons in the list),
 // edited together (read-only if one of them is set by code); a new one gets settings/<link>/<name>.php on save.
 
 if (!defined('CFG_SPECIALS')) {
     define('CFG_SPECIALS', ['specials', 'stitles', 'fontawesome', 'inlineSpecials']);
     // variables of the automated part that literal top-level statements of the code part are moved to
-    define('CFG_MOVABLE', array_merge(['title', 'order'], CFG_SPECIALS));
+    define('CFG_MOVABLE', array_merge(['title', 'order', 'exportTo', 'extraButtons'], CFG_SPECIALS));
+    // $exportTo formats (script/export.php)
+    define('CFG_EXPORTS', ['xlsx', 'xls', 'ods', 'csv', 'pdf']);
     // button classes of $inlineSpecials (btn-<class>)
     define('CFG_BUTTONS', ['light', 'primary', 'secondary', 'success', 'danger', 'warning', 'info', 'dark',
         'outline-primary', 'outline-secondary', 'outline-success', 'outline-danger', 'outline-warning', 'outline-info', 'outline-dark']);
@@ -149,7 +153,7 @@ if (!function_exists('cfg_split')) {
         }
         ob_end_clean();
         $ret = [];
-        foreach (array_merge(['tabel', 'fields', 'title', 'order', 'hasNoTable', 'scriptPage'], CFG_SPECIALS) as $n)
+        foreach (array_merge(['tabel', 'fields', 'title', 'order', 'hasNoTable', 'scriptPage', 'exportTo', 'extraButtons'], CFG_SPECIALS) as $n)
             if (isset($$n)) $ret[$n] = $$n;
         return $ret;
     }
@@ -362,11 +366,41 @@ if (isset($_POST['cfg_save']) && !empty($_POST['sp_posted']) && !$cfgSpInCode) {
     }
 }
 
+// list tools: $exportTo (formats) and $extraButtons (['name' => 'text'], buttons between Export and Add: <link>-<name>.htm);
+// each one is edited here only if the code part does not set it
+$cfgList = [];          // posted: exportTo / extraButtons => value to save
+$cfgExpPosted = null;   // posted values, shown again when the config is not saved
+$cfgEbPosted = null;
+$cfgEbErr = '';
+if (isset($_POST['cfg_save']) && !empty($_POST['ls_posted'])) {
+    if (!in_array('exportTo', $cfgInCode, true))
+        $cfgList['exportTo'] = $cfgExpPosted = array_values(array_intersect(CFG_EXPORTS, array_filter((array)($_POST['cfg_export'] ?? []), 'is_string')));
+    if (!in_array('extraButtons', $cfgInCode, true)) {
+        $cfgList['extraButtons'] = [];
+        $cfgEbPosted = [];
+        foreach ((is_array($_POST['eb'] ?? null) ? $_POST['eb'] : []) as $cfgP) {
+            if (!is_array($cfgP) || !empty($cfgP['del'])) continue;
+            $cfgL = trim((string)($cfgP['name'] ?? ''));
+            $cfgT = trim((string)($cfgP['text'] ?? ''));
+            if ($cfgL === '' && $cfgT === '') continue; // an empty new row
+            $cfgEbPosted[] = ['name' => $cfgL, 'text' => $cfgT];
+            // a page of the module (<link>-<name>.htm): a name as for the specials, once each
+            if (!preg_match('/^[A-Za-z0-9_]+$/', $cfgL) || is_numeric($cfgL) || is_file("script/toper.$cfgL.scr.php")
+                || isset($cfgList['extraButtons'][$cfgL])) {
+                if ($cfgEbErr === '') $cfgEbErr = sprintf(t('cfg_eb_bad'), $cfgL);
+                continue;
+            }
+            $cfgList['extraButtons'][$cfgL] = $cfgT === '' ? $cfgL : $cfgT;
+        }
+    }
+}
+
 if (isset($_POST['cfg_save'])) {
     if ($cfgDenied !== '') $cfgMsg = showMessage($cfgDenied, 'danger');
     elseif ($cfgProblem !== '') $cfgMsg = ''; // not saved: the form shows why
     elseif ($cfgTable === '') $cfgMsg = showMessage(t('cfg_table') . ': ' . t('select'), 'danger');
     elseif ($cfgSpErr !== '') $cfgMsg = showMessage($cfgH($cfgSpErr), 'danger');
+    elseif ($cfgEbErr !== '') $cfgMsg = showMessage($cfgH($cfgEbErr), 'danger');
     else {
         $cfgNew = [];
         foreach ((is_array($_POST['f'] ?? null) ? $_POST['f'] : []) as $cfgK => $cfgP) {
@@ -406,6 +440,10 @@ if (isset($_POST['cfg_save'])) {
                 $cfgVars = array_diff_key($cfgVars, $cfgSp);
                 $cfgSet += array_filter($cfgSp);
             }
+            foreach ($cfgList as $cfgN => $cfgV) { // export formats, extra buttons (left out when empty)
+                unset($cfgVars[$cfgN]);
+                if ($cfgV) $cfgSet[$cfgN] = $cfgV;
+            }
             foreach ($cfgSet + $cfgVars as $cfgN => $cfgV)
                 if (preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $cfgN)) $cfgAuto .= "\$$cfgN = " . cfg_export($cfgV) . ";\n";
             $cfgCode = $cfgParts[0] . '/* auto part start */' . str_replace("\n", $cfgNl, $cfgAuto) . '/* auto part end */'
@@ -415,7 +453,7 @@ if (isset($_POST['cfg_save'])) {
             $cfgMsg = showMessage(sprintf(t('cfg_not_saved'), $cfgFile), 'danger');
         }
         if ($cfgCode !== null && $cfgWrite($cfgCode)) {
-            $cfgSpPosted = null;
+            $cfgSpPosted = $cfgExpPosted = $cfgEbPosted = null;
             // a new special page gets its file: settings/<link>/<name>.php (an existing one is never changed)
             foreach ($cfgSp['specials'] ?? [] as $cfgN) {
                 $cfgPage = "settings/$cfgLink/$cfgN.php";
@@ -438,6 +476,20 @@ if (isset($_POST['cfg_save'])) {
                 if (@file_put_contents($cfgPage, $cfgStub, LOCK_EX) !== false)
                     $cfgMsg .= showMessage(sprintf(t('cfg_sp_created'), $cfgPage, $cfgN), 'info');
             }
+            // a new extra button gets its page too: settings/<link>/<name>.php, opened as <link>-<name>.htm (no row)
+            foreach (array_keys($cfgList['extraButtons'] ?? []) as $cfgN) {
+                $cfgPage = "settings/$cfgLink/$cfgN.php";
+                if (file_exists($cfgPage)) continue;
+                $cfgStub = "<?php\n"
+                    . "// Page \"$cfgN\" of $cfgLink: ./$cfgLink-$cfgN.htm (a button above the list, \$extraButtons).\n"
+                    . "// \$tabel / \$fields = the module's table and fields, \$get = the URL parameters (<link>-<name>-key-value.htm).\n"
+                    . "// Opened by the roles that have \"$cfgN\" in Roles > Rights (view; a POST needs modify).\n"
+                    . "?>\n"
+                    . "<h3><?= htmlspecialchars(\$extraButtons['$cfgN'] ?? '$cfgN') ?></h3>\n"
+                    . "<a href=\"./$cfgLink.htm\" class=\"btn btn-secondary\"><?= t('back') ?></a>\n";
+                if (@file_put_contents($cfgPage, $cfgStub, LOCK_EX) !== false)
+                    $cfgMsg .= showMessage(sprintf(t('cfg_sp_created'), $cfgPage, $cfgN), 'info');
+            }
         }
     }
 }
@@ -447,6 +499,27 @@ $cfgUnlinked = !empty($cfgLive['hasNoTable']); // a page not connected to a tabl
 $cfgTableFixed = !$cfgNewFile && is_string($cfgVars['tabel'] ?? null) && $cfgVars['tabel'] !== '';
 $cfgSpInCode = (bool)array_intersect(CFG_SPECIALS, $cfgInCode); // set by code: shown read-only (what the file sets)
 $cfgSpRows = $cfgSpPosted ?? cfg_specials_rows($cfgSpInCode ? $cfgLive : $cfgVars);
+
+// list tools: read-only (what the file sets) when the code part sets them
+$cfgExpRo = in_array('exportTo', $cfgInCode, true);
+$cfgExp = $cfgExpPosted ?? array_map('strval', array_filter((array)(($cfgExpRo ? $cfgLive : $cfgVars)['exportTo'] ?? []), 'is_scalar'));
+$cfgEbRo = in_array('extraButtons', $cfgInCode, true);
+$cfgEbRows = $cfgEbPosted;
+if ($cfgEbRows === null) {
+    $cfgEbRows = [];
+    foreach ((array)(($cfgEbRo ? $cfgLive : $cfgVars)['extraButtons'] ?? []) as $cfgL => $cfgT)
+        if (is_scalar($cfgT)) $cfgEbRows[] = ['name' => (string)$cfgL, 'text' => (string)$cfgT];
+}
+// a row of the extra buttons table ($i = '__i__' in the template of a new row)
+$cfgEbRow = function ($i, $row, $ro) use ($cfgH) {
+    $n = "eb[$i]";
+    $dis = $ro ? ' disabled' : '';
+    return '<tr>'
+        . '<td><input type="text" class="form-control form-control-sm font-monospace" name="' . $n . '[name]" value="' . $cfgH($row['name']) . '" pattern="[A-Za-z0-9_]+" placeholder="import"' . $dis . '></td>'
+        . '<td><input type="text" class="form-control form-control-sm" name="' . $n . '[text]" value="' . $cfgH($row['text']) . '"' . $dis . '></td>'
+        . '<td class="text-center"><input type="checkbox" class="form-check-input" name="' . $n . '[del]" value="1" title="' . t('delete') . '" aria-label="' . t('delete') . '"' . $dis . '></td>'
+        . '</tr>';
+};
 
 // a row of the special pages table ($i = '__i__' in the template of a new row)
 $cfgSpRow = function ($i, $row, $ro) use ($cfgH) {
@@ -635,6 +708,47 @@ $cfgSpRow = function ($i, $row, $ro) use ($cfgH) {
                         });
                     })();
                 </script>
+                <!-- list tools: $exportTo, $extraButtons (buttons above the list, between Export and Add) -->
+                <input type="hidden" name="ls_posted" value="1">
+                <h5 class="mt-4"><?= t('cfg_list_tools') ?></h5>
+                <div class="mb-3">
+                    <label class="form-label d-block"><?= t('export') ?> <code>$exportTo</code></label>
+                    <?php foreach (array_unique(array_merge(CFG_EXPORTS, $cfgExp)) as $cfgX) { ?>
+                        <div class="form-check form-check-inline">
+                            <input type="checkbox" class="form-check-input" id="cfg_exp_<?= $cfgH($cfgX) ?>" name="cfg_export[]" value="<?= $cfgH($cfgX) ?>" <?= in_array($cfgX, $cfgExp, true) ? ' checked' : '' ?><?= $cfgExpRo ? ' disabled' : '' ?>>
+                            <label class="form-check-label" for="cfg_exp_<?= $cfgH($cfgX) ?>"><?= $cfgH($cfgX) ?></label>
+                        </div>
+                    <?php } ?>
+                    <?php if ($cfgExpRo) { ?><div class="form-text"><?= t('cfg_in_code') ?></div><?php } ?>
+                </div>
+                <label class="form-label"><?= t('cfg_extra_buttons') ?> <code>$extraButtons</code></label>
+                <div class="form-text mb-2"><?= sprintf(t('cfg_eb_help'), '<code>settings/' . $cfgH($cfgLink) . '/&lt;' . t('fld_name') . '&gt;.php</code>', '<code>' . $cfgH($cfgLink) . '-&lt;' . t('fld_name') . '&gt;.htm</code>') ?></div>
+                <?php if ($cfgEbRo) { ?><div class="form-text mb-2"><?= t('cfg_in_code') ?></div><?php } ?>
+                <table class="table table-sm align-middle" id="cfgButtons">
+                    <thead>
+                        <tr>
+                            <th><?= t('fld_name') ?></th>
+                            <th><?= t('cfg_eb_text') ?></th>
+                            <th class="text-center"><?= t('delete') ?></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($cfgEbRows as $cfgI => $cfgRow) echo $cfgEbRow($cfgI, $cfgRow, $cfgEbRo); ?>
+                    </tbody>
+                </table>
+                <?php if (!$cfgEbRo) { ?>
+                    <template id="cfgEbNew"><?= $cfgEbRow('__i__', ['name' => '', 'text' => ''], false) ?></template>
+                    <button type="button" class="btn btn-sm btn-outline-secondary mb-3" id="cfgEbAdd"><i class="fa fa-plus"></i> <?= t('cfg_eb_add') ?></button>
+                    <script>
+                        (function () {
+                            var table = document.getElementById('cfgButtons'), next = <?= count($cfgEbRows) ?>;
+                            document.getElementById('cfgEbAdd').addEventListener('click', function () {
+                                table.tBodies[0].insertAdjacentHTML('beforeend', document.getElementById('cfgEbNew').innerHTML.replace(/__i__/g, 'n' + next++));
+                                table.tBodies[0].lastElementChild.querySelector('input').focus();
+                            });
+                        })();
+                    </script>
+                <?php } ?>
                 <!-- special pages: $specials (names, in this order), $stitles, $fontawesome, $inlineSpecials -->
                 <h5 class="mt-4"><?= t('cfg_specials') ?> <code>$specials</code></h5>
                 <div class="form-text mb-2"><?= sprintf(t('cfg_sp_help'), '<code>settings/' . $cfgH($cfgLink) . '/&lt;' . t('fld_name') . '&gt;.php</code>', '<code>' . $cfgH($cfgLink) . '-&lt;' . t('fld_name') . '&gt;-id-&lt;id&gt;.htm</code>') ?></div>

@@ -183,9 +183,10 @@ function can_open_page($rights, $param)
 }
 
 /**
- * Special pages of module $mod: [$specials, $stitles] from its config
- * (settings/<mod>/config.php, else settings_default/<mod>/config.php).
- * $pre is the path to the app root ('' from index.php, '../' from ajax/).
+ * Pages of module $mod that need a right (Roles > Rights): [$names, $titles] from its config
+ * (settings/<mod>/config.php, else settings_default/<mod>/config.php): the $specials (pages of a row,
+ * <mod>-<name>-id-<id>.htm, titles from $stitles) merged with the $extraButtons (pages of the module,
+ * <mod>-<name>.htm, titles = the button texts). $pre is the path to the app root ('' from index.php, '../' from ajax/).
  */
 function module_specials($mod, $pre = '')
 {
@@ -197,8 +198,16 @@ function module_specials($mod, $pre = '')
     return (function () use ($file) {
         $specials = [];
         $stitles = [];
+        $extraButtons = [];
         include $file;
-        return [(array)$specials, (array)$stitles];
+        $names = array_values(array_filter((array)$specials, 'is_scalar'));
+        $titles = (array)$stitles;
+        foreach ((array)$extraButtons as $n => $text)
+            if (preg_match('/^[A-Za-z0-9_]+$/', (string)$n)) {
+                if (!in_array((string)$n, $names)) $names[] = (string)$n;
+                if (!isset($titles[$n]) && is_scalar($text)) $titles[$n] = $text;
+            }
+        return [$names, $titles];
     })();
 }
 

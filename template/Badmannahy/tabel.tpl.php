@@ -5,6 +5,19 @@
         </button>
     <?php } ?>
     <?php
+    // $extraButtons = ['name' => 'text']: the module's pages <module>-<name>.htm the role has in its rights, left of Export
+    $extraBtns = [];
+    foreach ((array)($extraButtons ?? []) as $ebName => $ebText)
+        if (preg_match('/^[A-Za-z0-9_]+$/', (string)$ebName) && is_scalar($ebText) && in_array((string)$ebName, $rcr['details_v'] ?? []))
+            $extraBtns[$ebName] = $ebText;
+    if ($extraBtns) { ?>
+        <div class="float-end d-flex gap-1 me-1">
+            <?php foreach ($extraBtns as $ebName => $ebText) { ?>
+                <a href="./<?= $param[0] ?>-<?= $ebName ?>.htm" class="btn btn-outline-secondary"><?= htmlspecialchars((string)$ebText) ?></a>
+            <?php } ?>
+        </div>
+    <?php } ?>
+    <?php
     if (file_exists("settings/$pag/header.php")) {
         include("settings/$pag/header.php");
     } else {

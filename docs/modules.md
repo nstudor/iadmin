@@ -23,20 +23,27 @@ $order = '`name` ASC';
 $fields = [ ... ];
 $specials = ['history'];             // special pages: also written by Configure
 $stitles = ['history' => 'History'];
+$exportTo = ['xlsx'];                // list buttons: also written by Configure
 /* auto part end */
 
-$exportTo = ['xlsx'];                // your code: never changed by Configure; it runs after the automated
+$multiOper = [ ... ];                // your code: never changed by Configure; it runs after the automated
                                      // part, so it can also change $fields
 ```
 
 **Save** replaces only the automated part (the previous file is kept as `config.php.bak`) and keeps the other
-options of a field (`selectFrom`, `table`, ...). Literal top-level `$title`, `$order`, `$specials`, `$stitles`,
+options of a field (`selectFrom`, `table`, ...). Literal top-level `$title`, `$order`, `$exportTo`, `$extraButtons`, `$specials`, `$stitles`,
 `$fontawesome` and `$inlineSpecials` statements of the code part move to the automated part; other ones (e.g. `$title = t('...');`) stay in the code and their input is
 read-only. A `config.php` without the markers gets them on the first save: its top-level `$tabel = ...;` /
 `$fields = ...;` statements are moved between them, the rest of the file stays as it is.
 If these statements are not literal values (`t()` calls, `"title$lang"` keys, ...)
 the fields are shown read-only; make them literal or move that code after `/* auto part end */` by hand.
-**Special pages** (below the fields) sets `$specials`, `$stitles`, `$fontawesome` and `$inlineSpecials` together:
+**List buttons** (below the fields): the `$exportTo` formats (checkboxes) and `$extraButtons` (name + text rows), shown
+above the list between *Export* and *Add*. An extra button opens a page of the module, `<link>-<name>.htm`
+(`settings/<link>/<name>.php`, created on save if missing); specials are pages of a row (`<link>-<name>-id-<id>.htm`).
+Both need the name in the role's rights: **Rights** lists the specials and the extra buttons together, and a button
+is shown only to the roles that have it. An empty text shows the name. Each one is read-only if the code part sets it.
+
+**Special pages** (below the list buttons) sets `$specials`, `$stitles`, `$fontawesome` and `$inlineSpecials` together:
 for each page a name (letters, digits, `_`; not `add` / `edit` / `drop`), a title, an icon (preview next to it) and
 *Button in the list* (a `btn-<class>` in the row, or only the row menu). Save creates `settings/<link>/<name>.php`
 for a new page (an existing file is never changed); the page opens at `<link>-<name>-id-<id>.htm` for the roles that
@@ -91,6 +98,7 @@ $exportTo = array('xlsx', 'csv', 'pdf');
 | `$inlineSpecials` | `special => button class` — specials shown as buttons in an extra column (e.g. `'outline-secondary'` → `btn-outline-secondary`) |
 | `$multiOper` | bulk actions on checked rows: `op => label`, handled by `multi.<op>.php` (see hooks) |
 | `$exportTo` | export formats: any of `xls`, `xlsx`, `ods`, `csv`, `pdf` (needs `vendor/`, see [Installation](installation.md)) |
+| `$extraButtons` | `name => text`: buttons above the list, between *Export* and *Add*, opening the module's page `<module>-<name>.htm` (`settings/<module>/<name>.php`, no row: `$get` has the URL parameters). Rights as the specials; the text is escaped |
 | `$showFilter = 'no'` | hide the filter icons |
 | `$showOrder = 'no'` | hide the sort icons |
 | `$dontshowpages = 1` | no paging (all rows) |

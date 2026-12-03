@@ -37,7 +37,7 @@ function afiseaza($rr, $level, $spc, $role)
                 $d = 0;
             }
 ?>
-        <tr>
+        <tr id="menu-<?= (int)$r['id'] ?>" class="rights-row">
             <?= str_repeat('<td width="3%">&nbsp;</td>', $spc) ?>
             <td colspan="<?= 5 - $spc ?>"><?= $r['denum']; ?></td>
             <?php if ($d != 0) { ?>
@@ -61,6 +61,11 @@ function afiseaza($rr, $level, $spc, $role)
 
 ?>
 <br><br>
+<style>
+    /* opened from an "Access denied" page: rights-<role>.htm#menu-<id> scrolls to that module's row and marks it */
+    .rights-row { scroll-margin-top: 90px; }
+    .rights-row:target > td { background-color: var(--bs-warning-bg-subtle) !important; }
+</style>
 <div class="container">
     <table class="table table-striped table-bordered">
         <thead class="text-bg-info">

@@ -13,7 +13,7 @@ apply immediately. Menu visibility is cached in the session (`$_SESSION['menudat
 | `login__rights` | per menu row and role: `view_right`, `add_right`, `modify_right`, `delete_right` (`Y`/`N`) and `details_v`, `details_a`, `details_m`, `details_d` (space separated special page names) |
 
 Rights are edited in **Setari → Profiluri**, button **Rights** of a role: the four buttons toggle the rights,
-**Extra** opens the special pages of the module.
+**Extra** opens the special pages of the module: its `$specials` (pages of a row) and its `$extraButtons` (pages of the module).
 
 ## How access is decided
 
@@ -27,6 +27,7 @@ row and the user's role. **No menu row or no rights row = no access.** A menu ro
 | edit, inline edit, awesomecase toggle | `modify_right` |
 | delete, bulk delete | `delete_right` |
 | special page `<module>-<special>-id-<id>` | `view_right` + special listed in `details_v`; posting its form also needs it in `details_m` |
+| extra button page `<module>-<name>` | same as a special page (`$extraButtons`); the button is shown only if the name is in `details_v` |
 | filter, export | `view_right` |
 | other bulk actions, custom AJAX actions | `modify_right` |
 

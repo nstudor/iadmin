@@ -73,6 +73,12 @@ if (file_exists('settings.ini')) {
 
     if (file_exists($settingFile)) include($settingFile);
 
+    // $scriptPage may also name a file next to config.php (e.g. 'videos.php' for settings/<module>/videos.php)
+    if (($hasNoTable ?? false) && !empty($scriptPage) && is_string($scriptPage) && strpos($scriptPage, '..') === false
+        && !file_exists('template/' . $APP_TEMPLATE . '/' . $scriptPage . '.tpl.php') && !file_exists($scriptPage)
+        && file_exists(dirname($settingFile) . '/' . $scriptPage))
+        $scriptPage = dirname($settingFile) . '/' . $scriptPage;
+
     if (!($hasNoTable ?? false)) {
         // a user may always change his own password (utilizatori-key-id-<own id>)
         $ownKey = ($pag == 'utilizatori') && (($param[1] ?? '') == 'key')
@@ -116,6 +122,17 @@ if (file_exists('settings.ini')) {
         $menuRights = $menuRow ? load_rights('loginmenu') : [];
         if ($menuRow && has_right($menuRights, 'view_right') && in_array('configure', $menuRights['details_v'], true))
             $configureUrl = './loginmenu-configure-id-' . (int)$menuRow['id'] . '.htm';
+    }
+
+    // Access denied: a button to Roles > Rights of the user's role, at this module's row (#menu-<id>),
+    // if the user may open that page (roluri: view right + the "rights" special)
+    $rightsUrl = '';
+    if ($scriptPage === '403' && isset($_SESSION['userid']) && (int)($ruser['role'] ?? 0) > 0) {
+        $rolesRights = load_rights('roluri');
+        if (has_right($rolesRights, 'view_right') && in_array('rights', $rolesRights['details_v'], true)) {
+            $menuRow = db_select('id', 'login__menu', "link='" . db_esc($pag) . "'")[0] ?? null;
+            $rightsUrl = './roluri-rights-id-' . (int)$ruser['role'] . '.htm' . ($menuRow ? '#menu-' . (int)$menuRow['id'] : '');
+        }
     }
 
     include('template/' . $APP_TEMPLATE . '/index.tpl.php');

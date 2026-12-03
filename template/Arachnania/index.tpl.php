@@ -6,7 +6,10 @@
 $T = 'template/' . $APP_TEMPLATE;
 $h = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES);
 $loggedIn = isset($_SESSION['userid']);
-$pageTitle = $title ?? ($loggedIn ? ucfirst((string)$pag) : '');
+// no $title in config.php: the name of this module's menu item, else the module name
+$menuTitle = '';
+foreach (($menu ?? []) as $mi) if (($mi['link'] ?? '') === $pag) { $menuTitle = $h($mi['denum']); break; }
+$pageTitle = $title ?? ($loggedIn ? ($menuTitle !== '' ? $menuTitle : ucfirst((string)$pag)) : '');
 if (($scriptPage ?? '') == 'dashboard') $pageTitle = t('dashboard');
 
 /** FA icon for a login__menu.icon value (legacy sprite names mapped, other values used as FA names) */

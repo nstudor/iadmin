@@ -33,7 +33,7 @@ Page templates: `tabel` (list), `toper.add`, `toper.edit`, `toper.drop`, `dashbo
 `page` (public pages), `logout`, `403`, `404`, `configerror`, `recover` (+ `recover.htm`, the e-mail body), `none`.
 
 Template variables: `$menu`, `$ruser`, `$rcr`, `$pag`, `$param`, `$fields`, `$rows`, `$st` / `$np` (current / last page),
-`$title`, `$specials`, `$stitles`, `$fontawesome`, `$inlineSpecials`, `$multiOper`, `$exportTo`, `$MESSAGE`,
+`$title`, `$specials`, `$stitles`, `$fontawesome`, `$inlineSpecials`, `$multiOper`, `$exportTo`, `$extraButtons`, `$MESSAGE`,
 `$item`, `$addfields`, `$editfields`, `$dropfields`, `$id`, `$panelRows` / `$panelData`, `$APP_NAME`.
 
 ## Colors

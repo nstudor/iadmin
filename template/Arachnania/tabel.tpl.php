@@ -10,6 +10,11 @@ foreach ($inlineSpecials ?? [] as $sp => $btn)
     if (in_array($sp, $rcr['details_v'] ?? []))
         $iSpecials[$sp] = $btn;
 $rowSpecials = array_values(array_filter($specials ?? [], fn($sp) => in_array($sp, $rcr['details_v'] ?? [])));
+// extra buttons: pages of the module (<module>-<name>.htm) the role has in its rights, as the specials
+$extraBtns = [];
+foreach ((array)($extraButtons ?? []) as $ebName => $ebText)
+    if (preg_match('/^[A-Za-z0-9_]+$/', (string)$ebName) && is_scalar($ebText) && in_array((string)$ebName, $rcr['details_v'] ?? []))
+        $extraBtns[$ebName] = $ebText;
 $colCount = 2 + count($fields) + (count($iSpecials) > 0 ? 1 : 0);
 $pageUrl = function ($i) use ($param) {
     return './' . $param[0] . '-' . $i . (isset($param[2]) ? '-' . implode('-', array_slice($param, 2)) : '') . '.htm';
@@ -25,6 +30,9 @@ $pageUrl = function ($i) use ($param) {
             <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filterModal" onclick="goModal('export-<?= $pag ?>', '<?= t('export') ?>')">
                 <i class="fa-solid fa-download me-1"></i> <?= t('export') ?>
             </button>
+        <?php } ?>
+        <?php foreach ($extraBtns as $ebName => $ebText) { // $extraButtons = ['name' => 'text']: the module's page <module>-<name>.htm ?>
+            <a href="./<?= $param[0] ?>-<?= $ebName ?>.htm" class="btn btn-outline-secondary"><?= htmlspecialchars((string)$ebText) ?></a>
         <?php } ?>
         <?php if ($canAdd) { ?>
             <a href="./<?= $param[0] ?>-add.htm" class="btn btn-primary"><i class="fa-solid fa-plus me-1"></i> <?= t('add') ?></a>

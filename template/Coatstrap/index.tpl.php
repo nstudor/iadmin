@@ -7,7 +7,10 @@ $T = 'template/' . $APP_TEMPLATE;
 $h = fn($v) => htmlspecialchars((string)($v ?? ''), ENT_QUOTES);
 
 $loggedIn = isset($_SESSION['userid']);
-$pageTitle = $title ?? ($loggedIn ? ucfirst((string)$pag) : '');
+// no $title in config.php: the name of this module's menu item, else the module name
+$menuTitle = '';
+foreach (($menu ?? []) as $mi) if (($mi['link'] ?? '') === $pag) { $menuTitle = $h($mi['denum']); break; }
+$pageTitle = $title ?? ($loggedIn ? ($menuTitle !== '' ? $menuTitle : ucfirst((string)$pag)) : '');
 if (($scriptPage ?? '') == 'dashboard') $pageTitle = t('dashboard');
 
 /** FA icon for a login__menu.icon value (legacy sprite names mapped, other values used as FA names) */
@@ -205,7 +208,7 @@ $authCol = in_array($scriptPage ?? '', ['recover', 'logout']) ? 'col-sm-10 col-m
         </div>
     <?php } else { ?>
         <main class="min-vh-100 d-flex align-items-center bg-body-tertiary py-5">
-            <div class="container">
+            <div class="container-fluid">
                 <div class="row justify-content-center">
                     <div class="<?= $authCol ?>" id="csContent">
                         <div class="d-flex align-items-center justify-content-center gap-2 mb-4 fs-4 fw-bold">

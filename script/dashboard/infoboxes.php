@@ -18,5 +18,5 @@ foreach ($panelRows as $rk => $rv)
             }
             $panelRows[$rk]['panels'][$k]['setari'] = $opt;
             $panelRows[$rk]['panels'][$k]['data'] = is_array($boxData) ? $boxData : [];
-            $panelRows[$rk]['panels'][$k]['no_box'] = 1;
+//            $panelRows[$rk]['panels'][$k]['no_box'] = 1;
         }
